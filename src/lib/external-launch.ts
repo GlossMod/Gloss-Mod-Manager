@@ -397,17 +397,17 @@ async function handleNxmIntent(
     const manager = useManager();
     const settings = useSettings();
 
-    const targetGame = await ensureManagerGame({
-        nexusDomain: intent.domainName,
-    });
+    const currentGame = manager.managerGame;
+    const targetGame =
+        currentGame?.nexusMods?.game_domain_name === intent.domainName
+            ? currentGame
+            : await ensureManagerGame({ nexusDomain: intent.domainName });
 
     if (!targetGame) {
         await navigateTo("/games");
         ElMessage.warning("当前未找到与该 NXM 链接对应的游戏配置。");
         return;
     }
-
-    await navigateTo("/download");
 
     try {
         const mod = await fetchThirdPartyModDetail(
